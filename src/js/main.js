@@ -940,28 +940,29 @@ function loadMain() {
 		setTimeout(() => {
 			const canvas = document.getElementById("gridCanvas");
 			if (canvas) {
-				const gridAnimation = new GridAnimation(canvas, {
-					direction: "diagonal",
-					speed: isPhone ? 0.03 : 0.05,
-					borderColor: isPhone
-						? "rgba(255, 255, 255, 0.2)"
-						: "rgba(255, 255, 255, 0.1)",
-					squareSize: isPhone ? 50 : 40,
-					hoverFillColor: "rgba(255, 255, 255, 0.8)",
-					hoverShadowColor: "rgba(255, 255, 255, 0.8)",
-					transitionDuration: isPhone ? 150 : 200, // 移动端更快的过渡
-					trailDuration: isPhone ? 2000 : 1500, // 移动端更长的痕迹
-					specialBlockColor: "rgba(100, 255, 152, 0.8)",
-					specialHoverColor: "rgba(29, 202, 29, 0.8)",
-					// 蛇身颜色渐变配置
-					snakeHeadColor: "rgba(255, 255, 255, 0.95)",
-					snakeTailColor: "rgba(218, 231, 255, 0.25)",
-					snakeColorDecay: 0.85, // 颜色衰减系数
-					// 移动端特殊配置
-					touchSensitivity: isPhone ? 1.2 : 1.0, // 触摸灵敏度
-					vibrationEnabled: isPhone, // 是否启用震动反馈
+				const particleBackground = new ParticleBackground(canvas, {
+					maxParticles: isPhone ? 100 : 200,
+					particleSize: { min: 1, max: isPhone ? 2 : 3 },
+					particleSpeed: { min: 0.1, max: isPhone ? 0.4 : 0.6 },
+					trailParticles: isPhone ? 30 : 50,
+					trailSize: { min: 2, max: isPhone ? 4 : 6 },
+					trailFadeSpeed: 0.02,
+					colors: [
+						"rgba(255, 255, 255, 0.9)",
+						"rgba(100, 200, 255, 0.8)",
+						"rgba(255, 150, 200, 0.8)",
+						"rgba(150, 255, 200, 0.8)",
+						"rgba(255, 220, 100, 0.8)",
+					],
+					backgroundGradient: {
+						start: "#0a0a1a",
+						mid: "#0d0d2b",
+						end: "#060606",
+					},
+					mouseInfluence: isPhone ? 100 : 150,
+					starDensity: isPhone ? 0.0002 : 0.0003,
 				});
-				gridAnimation.init();
+				particleBackground.init();
 			}
 		}, 1100);
 	}, 400);
