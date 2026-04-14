@@ -1313,10 +1313,15 @@ function correctDeltaY(delta) {
 }
 
 function generateColor() {
-	let c = HSVtoRGB(Math.random(), 1.0, 1.0);
-	c.r *= 0.15;
-	c.g *= 0.15;
-	c.b *= 0.15;
+	const hueStart = 200;
+	const hueEnd = 280;
+	const hue = hueStart + Math.random() * (hueEnd - hueStart);
+	const saturation = 0.6 + Math.random() * 0.4;
+	const value = 0.7 + Math.random() * 0.3;
+	let c = HSVtoRGB(hue / 360, saturation, value);
+	c.r *= 0.2;
+	c.g *= 0.2;
+	c.b *= 0.25;
 	return c;
 }
 
