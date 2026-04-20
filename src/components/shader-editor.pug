@@ -1,0 +1,192 @@
+#shader-editor.shader-editor
+	.editor-toggle
+		button#toggle-editor(type="button") 着色器编辑器
+		button#add-splat(type="button" style="display:none;") 添加粒子
+	
+	.editor-panel
+		.editor-header
+			h3 着色器编辑器
+			button#close-editor(type="button") ×
+		
+		.editor-content
+			.tabs
+				button.tab-btn.active(data-tab="parameters") 参数控制
+				button.tab-btn(data-tab="shaders") 着色器代码
+				button.tab-btn(data-tab="presets") 预设管理
+			
+			.tab-content
+				#parameters-tab.tab-panel.active
+					.param-group
+						h4 分辨率设置
+						.param-item
+							label(for="sim-resolution") 模拟分辨率:
+							input#sim-resolution(type="range" min="32" max="256" value="128" step="32")
+							span.value-display 128
+						.param-item
+							label(for="dye-resolution") 染料分辨率:
+							input#dye-resolution(type="range" min="256" max="2048" value="1024" step="256")
+							span.value-display 1024
+					
+					.param-group
+						h4 流体物理
+						.param-item
+							label(for="density-dissipation") 密度耗散:
+							input#density-dissipation(type="range" min="0.1" max="5" value="1" step="0.1")
+							span.value-display 1.0
+						.param-item
+							label(for="velocity-dissipation") 速度耗散:
+							input#velocity-dissipation(type="range" min="0.1" max="2" value="0.2" step="0.05")
+							span.value-display 0.2
+						.param-item
+							label(for="pressure") 压力:
+							input#pressure(type="range" min="0" max="2" value="0.8" step="0.1")
+							span.value-display 0.8
+						.param-item
+							label(for="pressure-iterations") 压力迭代:
+							input#pressure-iterations(type="range" min="5" max="50" value="20" step="5")
+							span.value-display 20
+						.param-item
+							label(for="curl") 旋度:
+							input#curl(type="range" min="0" max="100" value="30" step="5")
+							span.value-display 30
+					
+					.param-group
+						h4 粒子效果
+						.param-item
+							label(for="splat-radius") 泼溅半径:
+							input#splat-radius(type="range" min="0.01" max="1" value="0.25" step="0.01")
+							span.value-display 0.25
+						.param-item
+							label(for="splat-force") 泼溅力度:
+							input#splat-force(type="range" min="1000" max="20000" value="6000" step="500")
+							span.value-display 6000
+					
+					.param-group
+						h4 视觉效果
+						.param-item.checkbox-item
+							input#shading(type="checkbox" checked)
+							label(for="shading") 着色效果
+						.param-item.checkbox-item
+							input#colorful(type="checkbox" checked)
+							label(for="colorful") 彩色模式
+						.param-item
+							label(for="color-update-speed") 颜色更新速度:
+							input#color-update-speed(type="range" min="1" max="30" value="10" step="1")
+							span.value-display 10
+						.param-item.checkbox-item
+							input#paused(type="checkbox")
+							label(for="paused") 暂停动画
+					
+					.param-group
+						h4 背景颜色
+						.param-item
+							label(for="back-color-r") 红色:
+							input#back-color-r(type="range" min="0" max="255" value="30" step="1")
+							span.value-display 30
+						.param-item
+							label(for="back-color-g") 绿色:
+							input#back-color-g(type="range" min="0" max="255" value="31" step="1")
+							span.value-display 31
+						.param-item
+							label(for="back-color-b") 蓝色:
+							input#back-color-b(type="range" min="0" max="255" value="33" step="1")
+							span.value-display 33
+					
+					.param-group
+						h4 光晕效果
+						.param-item.checkbox-item
+							input#bloom(type="checkbox" checked)
+							label(for="bloom") 启用光晕
+						.param-item
+							label(for="bloom-intensity") 光晕强度:
+							input#bloom-intensity(type="range" min="0" max="2" value="0.4" step="0.1")
+							span.value-display 0.4
+						.param-item
+							label(for="bloom-threshold") 光晕阈值:
+							input#bloom-threshold(type="range" min="0" max="2" value="0.8" step="0.1")
+							span.value-display 0.8
+						.param-item
+							label(for="bloom-soft-knee") 光晕软膝:
+							input#bloom-soft-knee(type="range" min="0" max="1" value="0.7" step="0.1")
+							span.value-display 0.7
+					
+					.param-group
+						h4 阳光效果
+						.param-item.checkbox-item
+							input#sunrays(type="checkbox" checked)
+							label(for="sunrays") 启用阳光
+						.param-item
+							label(for="sunrays-weight") 阳光权重:
+							input#sunrays-weight(type="range" min="0" max="3" value="1" step="0.1")
+							span.value-display 1.0
+				
+				#shaders-tab.tab-panel
+					.shader-selector
+						label 选择着色器:
+						select#shader-select
+							option(value="display") 显示着色器 (Display)
+							option(value="splat") 泼溅着色器 (Splat)
+							option(value="advection") 平流着色器 (Advection)
+							option(value="bloom-prefilter") 光晕预过滤 (Bloom Prefilter)
+							option(value="bloom-final") 光晕最终 (Bloom Final)
+							option(value="sunrays") 阳光着色器 (Sunrays)
+					
+					.code-editor-container
+						textarea#shader-code-editor(rows="20" placeholder="在此输入着色器代码...")
+					
+					.shader-controls
+						button#apply-shader(type="button") 应用着色器
+						button#reset-shader(type="button") 重置为默认
+						button#compile-check(type="button") 检查语法
+					
+					.error-panel#shader-error-panel
+						h4 编译错误
+						pre#shader-error-message
+				
+				#presets-tab.tab-panel
+					.presets-list
+						.preset-item(data-preset="default")
+							.preset-preview
+							.preset-info
+								h5 默认流体
+								p 经典的流体模拟效果
+							button.apply-preset 应用
+						
+						.preset-item(data-preset="fire")
+							.preset-preview
+							.preset-info
+								h5 火焰效果
+								p 模拟火焰燃烧的流体效果
+							button.apply-preset 应用
+						
+						.preset-item(data-preset="water")
+							.preset-preview
+							.preset-info
+								h5 水波效果
+								p 模拟水波流动的效果
+							button.apply-preset 应用
+						
+						.preset-item(data-preset="smoke")
+							.preset-preview
+							.preset-info
+								h5 烟雾效果
+								p 模拟烟雾弥漫的效果
+							button.apply-preset 应用
+						
+						.preset-item(data-preset="neon")
+							.preset-preview
+							.preset-info
+								h5 霓虹效果
+								p 带有光晕的霓虹流体效果
+							button.apply-preset 应用
+					
+					.custom-presets
+						h4 自定义预设
+						button#save-current-preset 保存当前设置
+						#custom-presets-list
+		
+		.editor-footer
+			button#reset-all(type="button") 重置所有
+			button#export-config(type="button") 导出配置
+			button#import-config(type="button") 导入配置
+			input#import-config-file(type="file" accept=".json" style="display:none;")
