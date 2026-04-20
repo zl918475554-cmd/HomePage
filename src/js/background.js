@@ -44,7 +44,13 @@ let pointers = [];
 let splatStack = [];
 pointers.push(new pointerPrototype());
 
-const { gl, ext } = getWebGLContext(canvas);
+window.gl = null;
+window.ext = null;
+{
+	const { gl: glContext, ext: extContext } = getWebGLContext(canvas);
+	window.gl = glContext;
+	window.ext = extContext;
+}
 
 if (isMobile()) {
 	config.DYE_RESOLUTION = 512;
@@ -718,65 +724,66 @@ const blit = (() => {
 	}
 })();
 
-let dye;
-let velocity;
-let divergence;
-let curl;
-let pressure;
-let bloom;
-let bloomFramebuffers = [];
-let sunrays;
-let sunraysTemp;
+window.dye;
+window.velocity;
+window.divergence;
+window.curl;
+window.pressure;
+window.bloom;
+window.bloomFramebuffers = [];
+window.sunrays;
+window.sunraysTemp;
 
-let ditheringTexture = createTextureAsync('assets/background.png');
+window.ditheringTexture = createTextureAsync('assets/background.png');
 
-const blurProgram = new Program(blurVertexShader, blurShader);
-const copyProgram = new Program(baseVertexShader, copyShader);
-const clearProgram = new Program(baseVertexShader, clearShader);
-const colorProgram = new Program(baseVertexShader, colorShader);
-const checkerboardProgram = new Program(baseVertexShader, checkerboardShader);
-const bloomPrefilterProgram = new Program(baseVertexShader, bloomPrefilterShader);
-const bloomBlurProgram = new Program(baseVertexShader, bloomBlurShader);
-const bloomFinalProgram = new Program(baseVertexShader, bloomFinalShader);
-const sunraysMaskProgram = new Program(baseVertexShader, sunraysMaskShader);
-const sunraysProgram = new Program(baseVertexShader, sunraysShader);
-const splatProgram = new Program(baseVertexShader, splatShader);
-const advectionProgram = new Program(baseVertexShader, advectionShader);
-const divergenceProgram = new Program(baseVertexShader, divergenceShader);
-const curlProgram = new Program(baseVertexShader, curlShader);
-const vorticityProgram = new Program(baseVertexShader, vorticityShader);
-const pressureProgram = new Program(baseVertexShader, pressureShader);
-const gradienSubtractProgram = new Program(baseVertexShader, gradientSubtractShader);
+window.blurProgram = new Program(blurVertexShader, blurShader);
+window.copyProgram = new Program(baseVertexShader, copyShader);
+window.clearProgram = new Program(baseVertexShader, clearShader);
+window.colorProgram = new Program(baseVertexShader, colorShader);
+window.checkerboardProgram = new Program(baseVertexShader, checkerboardShader);
+window.bloomPrefilterProgram = new Program(baseVertexShader, bloomPrefilterShader);
+window.bloomBlurProgram = new Program(baseVertexShader, bloomBlurShader);
+window.bloomFinalProgram = new Program(baseVertexShader, bloomFinalShader);
+window.sunraysMaskProgram = new Program(baseVertexShader, sunraysMaskShader);
+window.sunraysProgram = new Program(baseVertexShader, sunraysShader);
+window.splatProgram = new Program(baseVertexShader, splatShader);
+window.advectionProgram = new Program(baseVertexShader, advectionShader);
+window.divergenceProgram = new Program(baseVertexShader, divergenceShader);
+window.curlProgram = new Program(baseVertexShader, curlShader);
+window.vorticityProgram = new Program(baseVertexShader, vorticityShader);
+window.pressureProgram = new Program(baseVertexShader, pressureShader);
+window.gradienSubtractProgram = new Program(baseVertexShader, gradientSubtractShader);
 
-const displayMaterial = new Material(baseVertexShader, displayShaderSource);
+window.displayMaterial = new Material(baseVertexShader, displayShaderSource);
+window.displayShaderSource = displayShaderSource;
 
-function initFramebuffers() {
+window.initFramebuffers = function() {
 	let simRes = getResolution(config.SIM_RESOLUTION);
 	let dyeRes = getResolution(config.DYE_RESOLUTION);
 
-	const texType = ext.halfFloatTexType;
-	const rgba = ext.formatRGBA;
-	const rg = ext.formatRG;
-	const r = ext.formatR;
-	const filtering = ext.supportLinearFiltering ? gl.LINEAR : gl.NEAREST;
+	const texType = window.ext.halfFloatTexType;
+	const rgba = window.ext.formatRGBA;
+	const rg = window.ext.formatRG;
+	const r = window.ext.formatR;
+	const filtering = window.ext.supportLinearFiltering ? window.gl.LINEAR : window.gl.NEAREST;
 
-	if (dye == null)
-		dye = createDoubleFBO(dyeRes.width, dyeRes.height, rgba.internalFormat, rgba.format, texType, filtering);
+	if (window.dye == null)
+		window.dye = createDoubleFBO(dyeRes.width, dyeRes.height, rgba.internalFormat, rgba.format, texType, filtering);
 	else
-		dye = resizeDoubleFBO(dye, dyeRes.width, dyeRes.height, rgba.internalFormat, rgba.format, texType, filtering);
+		window.dye = resizeDoubleFBO(window.dye, dyeRes.width, dyeRes.height, rgba.internalFormat, rgba.format, texType, filtering);
 
-	if (velocity == null)
-		velocity = createDoubleFBO(simRes.width, simRes.height, rg.internalFormat, rg.format, texType, filtering);
+	if (window.velocity == null)
+		window.velocity = createDoubleFBO(simRes.width, simRes.height, rg.internalFormat, rg.format, texType, filtering);
 	else
-		velocity = resizeDoubleFBO(velocity, simRes.width, simRes.height, rg.internalFormat, rg.format, texType, filtering);
+		window.velocity = resizeDoubleFBO(window.velocity, simRes.width, simRes.height, rg.internalFormat, rg.format, texType, filtering);
 
-	divergence = createFBO(simRes.width, simRes.height, r.internalFormat, r.format, texType, gl.NEAREST);
-	curl = createFBO(simRes.width, simRes.height, r.internalFormat, r.format, texType, gl.NEAREST);
-	pressure = createDoubleFBO(simRes.width, simRes.height, r.internalFormat, r.format, texType, gl.NEAREST);
+	window.divergence = createFBO(simRes.width, simRes.height, r.internalFormat, r.format, texType, window.gl.NEAREST);
+	window.curl = createFBO(simRes.width, simRes.height, r.internalFormat, r.format, texType, window.gl.NEAREST);
+	window.pressure = createDoubleFBO(simRes.width, simRes.height, r.internalFormat, r.format, texType, window.gl.NEAREST);
 
 	initBloomFramebuffers();
 	initSunraysFramebuffers();
-}
+};
 
 function initBloomFramebuffers() {
 	let res = getResolution(config.BLOOM_RESOLUTION);
@@ -925,13 +932,13 @@ function createTextureAsync(url) {
 	return obj;
 }
 
-function updateKeywords() {
+window.updateKeywords = function() {
 	let displayKeywords = [];
 	if (config.SHADING) displayKeywords.push("SHADING");
 	if (config.BLOOM) displayKeywords.push("BLOOM");
 	if (config.SUNRAYS) displayKeywords.push("SUNRAYS");
-	displayMaterial.setKeywords(displayKeywords);
-}
+	window.displayMaterial.setKeywords(displayKeywords);
+};
 
 let lastUpdateTime = Date.now();
 let colorUpdateTimer = 0.0;
@@ -1215,10 +1222,10 @@ function blur(target, temp, iterations) {
 function splatPointer(pointer) {
 	let dx = pointer.deltaX * config.SPLAT_FORCE;
 	let dy = pointer.deltaY * config.SPLAT_FORCE;
-	splat(pointer.texcoordX, pointer.texcoordY, dx, dy, pointer.color);
+	window.splat(pointer.texcoordX, pointer.texcoordY, dx, dy, pointer.color);
 }
 
-function multipleSplats(amount) {
+window.multipleSplats = function(amount) {
 	for (let i = 0; i < amount; i++) {
 		const color = generateColor();
 		color.r *= 10.0;
@@ -1228,27 +1235,27 @@ function multipleSplats(amount) {
 		const y = Math.random();
 		const dx = 1000 * (Math.random() - 0.5);
 		const dy = 1000 * (Math.random() - 0.5);
-		splat(x, y, dx, dy, color);
+		window.splat(x, y, dx, dy, color);
 	}
-}
+};
 
-function splat(x, y, dx, dy, color) {
-	gl.viewport(0, 0, velocity.width, velocity.height);
-	splatProgram.bind();
-	gl.uniform1i(splatProgram.uniforms.uTarget, velocity.read.attach(0));
-	gl.uniform1f(splatProgram.uniforms.aspectRatio, canvas.width / canvas.height);
-	gl.uniform2f(splatProgram.uniforms.point, x, y);
-	gl.uniform3f(splatProgram.uniforms.color, dx, dy, 0.0);
-	gl.uniform1f(splatProgram.uniforms.radius, correctRadius(config.SPLAT_RADIUS / 100.0));
-	blit(velocity.write.fbo);
-	velocity.swap();
+window.splat = function(x, y, dx, dy, color) {
+	window.gl.viewport(0, 0, window.velocity.width, window.velocity.height);
+	window.splatProgram.bind();
+	window.gl.uniform1i(window.splatProgram.uniforms.uTarget, window.velocity.read.attach(0));
+	window.gl.uniform1f(window.splatProgram.uniforms.aspectRatio, canvas.width / canvas.height);
+	window.gl.uniform2f(window.splatProgram.uniforms.point, x, y);
+	window.gl.uniform3f(window.splatProgram.uniforms.color, dx, dy, 0.0);
+	window.gl.uniform1f(window.splatProgram.uniforms.radius, correctRadius(config.SPLAT_RADIUS / 100.0));
+	blit(window.velocity.write.fbo);
+	window.velocity.swap();
 
-	gl.viewport(0, 0, dye.width, dye.height);
-	gl.uniform1i(splatProgram.uniforms.uTarget, dye.read.attach(0));
-	gl.uniform3f(splatProgram.uniforms.color, color.r, color.g, color.b);
-	blit(dye.write.fbo);
-	dye.swap();
-}
+	window.gl.viewport(0, 0, window.dye.width, window.dye.height);
+	window.gl.uniform1i(window.splatProgram.uniforms.uTarget, window.dye.read.attach(0));
+	window.gl.uniform3f(window.splatProgram.uniforms.color, color.r, color.g, color.b);
+	blit(window.dye.write.fbo);
+	window.dye.swap();
+};
 
 function correctRadius(radius) {
 	let aspectRatio = canvas.width / canvas.height;
