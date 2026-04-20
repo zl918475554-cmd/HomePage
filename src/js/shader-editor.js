@@ -8,6 +8,8 @@ class ShaderEditor {
 		this.customShaders = {};
 		this.debounceTimer = null;
 		this.debounceDelay = 300;
+		this.isPageSwitched = false;
+		this.editorContainer = null;
 		
 		this.init();
 	}
@@ -17,6 +19,70 @@ class ShaderEditor {
 		this.bindEvents();
 		this.loadOriginalShaders();
 		this.loadCurrentConfig();
+		this.setupPageSwitchListener();
+	}
+	
+	setupPageSwitchListener() {
+		this.editorContainer = document.getElementById('shader-editor');
+		
+		const checkPageSwitch = () => {
+			if (window.switchPage && window.switchPage.switched) {
+				this.hideEditor();
+				this.isPageSwitched = true;
+			} else if (this.isPageSwitched) {
+				this.showEditor();
+				this.isPageSwitched = false;
+			}
+		};
+		
+		checkPageSwitch();
+		
+		const originalSwitchPage = window.switchPage;
+		if (originalSwitchPage) {
+			window.switchPage = () => {
+				originalSwitchPage();
+				setTimeout(() => {
+					this.hideEditor();
+					this.isPageSwitched = true;
+				}, 100);
+			};
+			window.switchPage.switched = originalSwitchPage.switched;
+		}
+		
+		const observer = new MutationObserver((mutations) => {
+			checkPageSwitch();
+		});
+		
+		if (document.body) {
+			observer.observe(document.body, {
+				childList: true,
+				subtree: true,
+				attributes: true
+			});
+		}
+		
+		window.addEventListener('pageshow', checkPageSwitch);
+	}
+	
+	hideEditor() {
+		if (this.isOpen) {
+			this.closePanel();
+		}
+		if (this.editorContainer) {
+			this.editorContainer.style.display = 'none';
+		}
+		if (this.toggleBtn) {
+			this.toggleBtn.style.display = 'none';
+		}
+	}
+	
+	showEditor() {
+		if (this.editorContainer) {
+			this.editorContainer.style.display = '';
+		}
+		if (this.toggleBtn) {
+			this.toggleBtn.style.display = '';
+		}
 	}
 	
 	cacheElements() {
@@ -492,6 +558,10 @@ class ShaderEditor {
 	}
 	
 	togglePanel() {
+		if (this.isPageSwitched) {
+			return;
+		}
+		
 		if (this.isOpen) {
 			this.closePanel();
 		} else {
